@@ -83,3 +83,4 @@ atlas-credentials.env
 *.sql
 *.dump
 db_cluster-*
+trail.html
