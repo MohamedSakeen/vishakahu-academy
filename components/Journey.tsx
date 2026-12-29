@@ -43,10 +43,12 @@ export default function Journey() {
 
         <div className="relative">
           {/* Vertical Timeline Line */}
-          <div className="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-px bg-white-off/10 md:-translate-x-1/2" />
+          <div className="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-px bg-white-off/15 md:-translate-x-1/2" />
 
           {BELTS.map((belt, index) => {
             const isLeft = index % 2 === 0;
+            const isLightBelt = belt.color === 'White' || belt.color === 'Yellow';
+            const isBlackBelt = belt.color === 'Black';
             return (
               <motion.div 
                 key={belt.color}
@@ -61,16 +63,34 @@ export default function Journey() {
                 
                 {/* Content */}
                 <div className={`w-full pl-12 md:pl-0 md:w-1/2 ${isLeft ? 'md:pr-16 md:text-right' : 'md:pl-16 md:text-left'}`}>
-                  <div className={`inline-block px-6 py-3 rounded-sm shadow-lg ${belt.bg} ${belt.text}`}>
-                    <div className="font-serif tracking-widest text-lg uppercase mb-1">
-                      {belt.color}
-                    </div>
-                    <div className="flex items-center gap-3 justify-start md:justify-center">
-                       <span className="font-jp text-sm">{belt.kanji}</span>
-                       <span className="text-xs opacity-70 tracking-widest uppercase">{belt.type}</span>
+                  <div
+                    className={`relative overflow-hidden inline-block px-6 py-3.5 rounded-sm ${belt.bg} ${belt.text} ${
+                      isLightBelt
+                        ? 'ring-1 ring-black/15 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.65)]'
+                        : isBlackBelt
+                          ? 'ring-1 ring-gold/30 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.9),0_0_20px_-8px_rgba(212,160,23,0.28),inset_0_1px_0_rgba(255,255,255,0.14)]'
+                          : 'ring-1 ring-white/15 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.18)]'
+                    } transition-transform duration-300 hover:-translate-y-0.5`}
+                  >
+                    <div
+                      className={`pointer-events-none absolute inset-0 ${
+                        isLightBelt
+                          ? 'bg-gradient-to-b from-white/25 via-transparent to-black/10'
+                          : 'bg-gradient-to-b from-white/12 via-transparent to-black/22'
+                      }`}
+                    />
+                    <div className="relative z-10">
+                      <div className="font-serif font-medium tracking-widest text-lg uppercase mb-1">
+                        {belt.color}
+                      </div>
+                      <div className="flex items-center gap-2.5 justify-start md:justify-center">
+                        <span className="font-jp text-sm">{belt.kanji}</span>
+                        <span className="w-1 h-1 rounded-full bg-current opacity-50" aria-hidden="true" />
+                        <span className="text-xs opacity-85 tracking-widest uppercase">{belt.type}</span>
+                      </div>
                     </div>
                   </div>
-                  {belt.color === 'Black' && (
+                  {isBlackBelt && (
                     <div className="mt-4 text-gold font-serif tracking-[0.2em] text-sm uppercase">
                       Shodan 初段
                     </div>

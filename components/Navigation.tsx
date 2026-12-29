@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { trackEnrollClick } from '@/lib/analytics';
 
 const NAV_LINKS = [
@@ -14,17 +15,67 @@ const NAV_LINKS = [
   { label: 'Masters', href: '/#masters' },
 ];
 
+const SECTION_IDS = ['classes', 'sensei', 'masters'];
+
 export default function Navigation() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
-    const handleScroll = () => {
+    const updateActiveState = () => {
       setScrolled(window.scrollY > 50);
+
+      if (pathname !== '/') {
+        setActiveSection('');
+        return;
+      }
+
+      const probeY = window.scrollY + window.innerHeight * 0.35;
+      let current = '';
+
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.offsetTop;
+        const bottom = top + el.offsetHeight;
+        if (probeY >= top && probeY < bottom) {
+          current = id;
+          break;
+        }
+      }
+
+      setActiveSection(current);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (pathname === '/' && SECTION_IDS.includes(hash)) {
+        setActiveSection(hash);
+      } else {
+        updateActiveState();
+      }
+    };
+
+    updateActiveState();
+    window.addEventListener('scroll', updateActiveState, { passive: true });
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('scroll', updateActiveState);
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, [pathname]);
+
+  const isLinkActive = (href: string) => {
+    if (href === '/') {
+      return pathname === '/' && !activeSection;
+    }
+    if (href.startsWith('/#')) {
+      return pathname === '/' && activeSection === href.slice(2);
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <header 
@@ -46,16 +97,26 @@ export default function Navigation() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex gap-8 items-center" aria-label="Main Navigation">
-          {NAV_LINKS.map((link) => (
-            <Link 
-              key={link.label}
-              href={link.href}
-              className="text-sm font-serif tracking-widest uppercase text-white-off/80 hover:text-gold transition-colors relative group"
-            >
-              {link.label}
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-px bg-gold transition-all duration-300 group-hover:w-full" />
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const active = isLinkActive(link.href);
+            return (
+              <Link
+                key={link.label}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={`text-sm font-serif tracking-widest uppercase transition-colors relative group ${
+                  active ? 'text-gold' : 'text-white-off/80 hover:text-gold'
+                }`}
+              >
+                {link.label}
+                <span
+                  className={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-px bg-gold transition-all duration-300 ${
+                    active ? 'w-full' : 'w-0 group-hover:w-full'
+                  }`}
+                />
+              </Link>
+            );
+          })}
           <Link 
             href="/#enroll" 
             onClick={() => trackEnrollClick('navigation_desktop')}
@@ -84,16 +145,27 @@ export default function Navigation() {
               exit={{ opacity: 0, y: -20 }}
               className="absolute top-full left-0 w-full bg-ink/95 backdrop-blur-lg border-b border-white-off/10 py-6 px-6 flex flex-col gap-6 md:hidden shadow-2xl"
             >
-              {NAV_LINKS.map((link) => (
-                <Link 
-                  key={link.label}
-                  href={link.href}
-                  className="text-lg font-serif tracking-widest uppercase text-paper hover:text-gold transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`text-lg font-serif tracking-widest uppercase transition-colors relative w-fit ${
+                      active ? 'text-gold' : 'text-paper hover:text-gold'
+                    }`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                    <span
+                      className={`absolute -bottom-1 left-0 h-px bg-gold transition-all duration-300 ${
+                        active ? 'w-full' : 'w-0'
+                      }`}
+                    />
+                  </Link>
+                );
+              })}
               <Link 
                 href="/#enroll" 
                 className="w-full text-center px-6 py-4 bg-crimson text-white font-serif tracking-[0.2em] font-bold text-xs uppercase mt-4 clip-elegant"
