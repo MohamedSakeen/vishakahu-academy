@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Phone, MessageSquare } from 'lucide-react';
 import { FaInstagram, FaFacebook, FaYoutube, FaWhatsapp } from 'react-icons/fa';
 import { trackWhatsAppClick, trackPhoneClick, trackContactClick } from '@/lib/analytics';
@@ -76,11 +77,19 @@ export default function Footer() {
           <div>
             <h3 className="font-serif text-sm tracking-widest uppercase text-gold mb-6 border-b border-white-off/10 pb-4 inline-block font-semibold">Explore</h3>
             <ul className="space-y-4">
-              {['Home', 'Classes', 'Journey', 'Philosophy', 'Sensei', 'Masters'].map(link => (
-                <li key={link}>
-                  <a href={`/#${link.toLowerCase()}`} className="text-white-off/60 hover:text-crimson transition-colors font-sans text-sm uppercase tracking-wider">
-                    {link}
-                  </a>
+              {[
+                { label: 'Home', href: '/' },
+                { label: 'Classes', href: '/#classes' },
+                { label: 'Journey', href: '/journey' },
+                { label: 'Philosophy', href: '/#philosophy' },
+                { label: 'Sensei', href: '/#sensei' },
+                { label: 'Masters', href: '/#masters' },
+                { label: 'Gallery', href: '/gallery' },
+              ].map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className="text-white-off/60 hover:text-crimson transition-colors font-sans text-sm uppercase tracking-wider">
+                    {link.label}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -1,25 +1,23 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vishakahu.com';
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || 'https://www.vishakahu.com'
+  ).replace(/\/+$/, '');
 
   return [
     {
-      url: `${cleanBase}/`,
-      lastModified: new Date(),
+      url: `${baseUrl}/`,
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
-      url: `${cleanBase}/journey`,
-      lastModified: new Date(),
+      url: `${baseUrl}/journey`,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: `${cleanBase}/gallery`,
-      lastModified: new Date(),
+      url: `${baseUrl}/gallery`,
       changeFrequency: 'weekly',
       priority: 0.8,
     },

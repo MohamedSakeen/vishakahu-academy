@@ -14,7 +14,7 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 import FloatingContactButton from '@/components/FloatingContactButton';
 
-const defaultUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vishakahu.com';
+const defaultUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.vishakahu.com';
 const canonicalOrigin = defaultUrl.replace(/\/+$/, '');
 
 export const metadata: Metadata = {

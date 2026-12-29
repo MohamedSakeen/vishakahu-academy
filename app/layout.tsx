@@ -19,7 +19,7 @@ const notoSans = Noto_Sans({
   variable: '--font-noto-sans',
 });
 
-const defaultUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vishakahu.com';
+const defaultUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.vishakahu.com';
 const canonicalOrigin = defaultUrl.replace(/\/+$/, '');
 
 export const metadata: Metadata = {
@@ -51,9 +51,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'Vishakahu Academy' }],
   creator: 'Vishakahu Academy',
   publisher: 'Vishakahu Academy',
-  alternates: {
-    canonical: '/',
-  },
   robots: {
     index: true,
     follow: true,
