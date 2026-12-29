@@ -74,3 +74,12 @@ Thumbs.db
 
 # Internal Project Memory
 PROJECT_MEMORY.md
+
+atlas-credentials.env
+
+# Database Backups (Never commit dumps containing user data)
+*.backup
+*.backup.gz
+*.sql
+*.dump
+db_cluster-*

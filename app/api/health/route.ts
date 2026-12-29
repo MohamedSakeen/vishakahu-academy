@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getDb, getMongoUri } from '@/lib/mongodb';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const timestamp = new Date().toISOString();
-  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
-  const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+  const mongoUri = getMongoUri();
 
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.error('[HealthCheck] Missing Supabase environment variables.');
+  if (!mongoUri) {
+    console.error('[HealthCheck] Missing MONGODB_URI environment variable.');
     return NextResponse.json(
       { status: 'error', database: 'misconfigured', timestamp },
       { status: 503, headers: { 'Cache-Control': 'no-store' } }
@@ -17,18 +16,8 @@ export async function GET() {
   }
 
   try {
-    const { error } = await supabase
-      .from('gallery_images')
-      .select('id', { head: true, count: 'exact' })
-      .limit(1);
-
-    if (error) {
-      console.error('[HealthCheck] Supabase query failed:', error.message);
-      return NextResponse.json(
-        { status: 'error', database: 'unreachable', timestamp },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
+    const db = await getDb();
+    await db.command({ ping: 1 });
 
     return NextResponse.json(
       { status: 'ok', database: 'connected', timestamp },
@@ -36,7 +25,7 @@ export async function GET() {
     );
   } catch (err) {
     console.error(
-      '[HealthCheck] Unexpected error:',
+      '[HealthCheck] MongoDB ping failed:',
       err instanceof Error ? err.message : err
     );
     return NextResponse.json(

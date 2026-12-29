@@ -1,5 +1,6 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { COLLECTIONS, StudentRegistration, getDb, getMongoUri } from '@/lib/mongodb';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
 // Strict email RFC 5322 simplified pattern
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
     }
 
     // Sanitize and validate Name (prevent XSS, HTML tags, and CSV formula injection)
-    let cleanName = name
+    const cleanName = name
       .replace(/[<>{}[\]\\\/]/g, '')
       .replace(/^[=\+\-@\t\r]+/, '') // Strip dangerous spreadsheet formula prefixes
       .trim();
@@ -97,46 +98,37 @@ export async function POST(req: Request) {
       );
     }
 
-    // 6. Connect to Supabase
-    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseUrl = rawUrl.trim().replace(/^["']|["']$/g, '');
-    const supabaseKey = (
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      ''
-    ).trim().replace(/^["']|["']$/g, '');
-
-    if (!supabaseUrl || !supabaseKey) {
-      console.error("[Config Error] Supabase environment variables missing on server.");
+    // 6. Verify MongoDB Configuration
+    if (!getMongoUri()) {
+      console.error('[Config Error] MONGODB_URI environment variable missing on server.');
       return NextResponse.json(
         { error: 'Registration service temporarily unavailable.' },
         { status: 500 }
       );
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    // 7. Insert Cleaned Data into MongoDB
+    const db = await getDb();
+    const record: StudentRegistration = {
+      id: crypto.randomUUID(),
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      created_at: new Date().toISOString(),
+    };
 
-    // 7. Insert Cleaned Data into Database
-    const { data, error } = await supabase
-      .from('student_registrations')
-      .insert([{ name: cleanName, email: cleanEmail, phone: cleanPhone }]);
-
-    if (error) {
-      // Log technical error details on the server only (prevents info disclosure)
-      console.error("[Database Error] Supabase insert failed:", error.message);
-      return NextResponse.json(
-        { error: 'Unable to process registration at this time. Please try again later.' },
-        { status: 500 }
-      );
-    }
+    await db
+      .collection<StudentRegistration>(COLLECTIONS.STUDENT_REGISTRATIONS)
+      .insertOne(record);
 
     return NextResponse.json({
       success: true,
       message: 'Registration submitted successfully.',
-      data,
+      data: [record],
     });
-  } catch (err: any) {
-    console.error("[Server Error] Unhandled registration exception:", err?.message || err);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Server Error] Unhandled registration exception:', message);
     return NextResponse.json(
       { error: 'An unexpected server error occurred. Please try again later.' },
       { status: 500 }
